@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// 用户表 - 后台管理员
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  password  String
+  email     String?
+  role      String   @default("admin")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // 关联
+  articles   Article[]
+  cases      ProjectCase[]
+  services   Service[]
+}
+
+// 文章新闻表
+model Article {
+  id        Int       @id @default(autoincrement())
+  title     String
+  content   String    @db.LongText
+  summary   String?
+  coverImage String?
+  authorId  Int
+  author    User      @relation(fields: [authorId], references: [id])
+  category  String    @default("news")
+  status    String    @default("published")
+  viewCount Int       @default(0)
+  publishedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+// 工程案例表
+model ProjectCase {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  content     String    @db.LongText
+  coverImage  String?
+  images      String?
+  clientName  String?
+  location    String?
+  startDate   DateTime?
+  endDate     DateTime?
+  authorId    Int
+  author      User      @relation(fields: [authorId], references: [id])
+  status      String    @default("published")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// 产品服务表
+model Service {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String?
+  content     String    @db.LongText
+  coverImage  String?
+  icon        String?
+  price       String?
+  sortOrder   Int       @default(0)
+  authorId    Int
+  author      User      @relation(fields: [authorId], references: [id])
+  status      String    @default("published")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+// 留言表单表
+model Message {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  email     String?
+  company   String?
+  subject   String?
+  content   String
+  status    String   @default("pending")
+  reply     String?  @db.LongText
+  repliedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// 网站设置表
+model SiteSetting {
+  id        Int      @id @default(autoincrement())
+  siteName  String   @default("带电清洗")
+  siteSlogan String? @default("专业工业清洗服务")
+  siteLogo  String?
+  siteIcon  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// 关于我们内容表
+model AboutContent {
+  id                Int      @id @default(autoincrement())
+  overviewTitle     String   @default("企业简介")
+  overviewContent   String   @db.LongText
+  cultureTitle      String   @default("企业文化")
+  cultureItems      String   @db.LongText
+  teamTitle         String   @default("专业团队")
+  teamMembers       String   @db.LongText
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
